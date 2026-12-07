@@ -109,5 +109,10 @@ Source of truth: Jira issues **SNPR-1** through **SNPR-9**.
 ## Open Questions
 - **OQ-001 (RESOLVED):** The current API response (`NoteResponse`) already emits `createdAt` and `updatedAt` on `GET /api/notes`, `GET /api/notes/{id}`, `POST` and `PUT`. Both are `java.time.Instant` values serialized as ISO-8601 UTC strings (e.g. `2026-03-01T10:00:00Z`) and are non-null in the database (`created_at`/`updated_at` are `nullable = false`). The frontend must still tolerate missing values (FR-005).  
   *Source:* SNPR-4
-- **OQ-002:** What should the tie-breaker be when timestamps are equal (e.g., then by title, then by id), to guarantee stable sorting? Not specified in Jira.  
+- **OQ-002 (RESOLVED):** Tie-breaker rule (applied in order, all comparisons deterministic):
+  1. `updated` mode: `updatedAt` descending, then `id` descending.
+  2. `created` mode: `createdAt` descending, then `id` descending.
+  3. `title` mode: title A-Z (case-insensitive), then `id` descending.
+  4. Notes with a missing/invalid timestamp are placed after notes that have one, then fall through to the next tie-breaker.
+  The `id` is unique, so the order is total. This matches the server's existing default order (`updatedAt desc, id desc`).  
   *Source:* SNPR-2

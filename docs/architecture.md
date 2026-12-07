@@ -33,7 +33,7 @@ This architecture update documents how to implement the approved SNPR enhancemen
 
 ### Gaps / missing details (do not guess)
 - Timestamp field names resolved (OQ-001): `createdAt` / `updatedAt`, ISO-8601 UTC strings.
-- Tie-breaker rules for stable sort are not specified (OQ-002).
+- Tie-breaker rules resolved (OQ-002): see Sorting behavior below.
 
 ## High-Level Design
 
@@ -124,7 +124,8 @@ Pseudo-derivation:
 #### Sorting behavior
 - Default sort mode: **Last updated (descending)** (FR-003).
 - Must not crash if timestamps are missing (FR-005).
-  - Implementation must guard against `null/undefined` timestamp values.
+  - Implementation must guard against `null/undefined` timestamp values; such notes sort after notes with a valid timestamp.
+- Tie-breakers (OQ-002): `updated` = `updatedAt` desc, then `id` desc; `created` = `createdAt` desc, then `id` desc; `title` = case-insensitive A-Z, then `id` desc.
 
 #### Search behavior
 - Case-insensitive match across title and content (FR-009).
@@ -227,5 +228,5 @@ Only include items inferable from requirements:
 ## Open questions / risks / TODOs
 
 - **OQ-001 (FR-006) — resolved:** `createdAt` / `updatedAt`.
-- **OQ-002 (FR-004):** Define tie-breaker(s) for stable sort when timestamps match; document once decided.
+- **OQ-002 (FR-004) — resolved:** see Sorting behavior.
 - **TODO:** Ensure automated tests exist for each sort mode and search scenarios (NFR-003, NFR-004).
