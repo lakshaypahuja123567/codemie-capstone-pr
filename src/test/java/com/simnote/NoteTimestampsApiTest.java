@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -48,6 +49,38 @@ class NoteTimestampsApiTest {
         assertThat(JsonPath.<List<Object>>read(body, "$[*].id")).hasSize(2).doesNotContainNull();
         assertThat(JsonPath.<List<String>>read(body, "$[*].title")).containsExactlyInAnyOrder("One", "Two");
         assertThat(JsonPath.<List<String>>read(body, "$[*].content")).containsExactlyInAnyOrder("a", "b");
+    }
+
+    @Test
+    void updateChangesUpdatedAtButNotCreatedAtAndOrdersNewestFirst() throws Exception {
+        MockHttpSession session = registerAndLogin("tsupdate");
+        long first = createNote(session, "First", "a");
+        Thread.sleep(25);
+        long second = createNote(session, "Second", "b");
+        Thread.sleep(25);
+
+        String before = read(session, first);
+        mvc.perform(put("/api/notes/" + first).session(session).with(csrf()).contentType(JSON)
+                        .content("{\"title\":\"First edited\",\"content\":\"a2\"}"))
+                .andExpect(status().isOk());
+        String after = read(session, first);
+
+        Instant createdBefore = Instant.parse(JsonPath.read(before, "$.createdAt"));
+        Instant createdAfter = Instant.parse(JsonPath.read(after, "$.createdAt"));
+        Instant updatedBefore = Instant.parse(JsonPath.read(before, "$.updatedAt"));
+        Instant updatedAfter = Instant.parse(JsonPath.read(after, "$.updatedAt"));
+        assertThat(createdAfter).isEqualTo(createdBefore);
+        assertThat(updatedAfter).isAfter(updatedBefore);
+
+        String list = mvc.perform(get("/api/notes").session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        List<Number> ids = JsonPath.read(list, "$[*].id");
+        assertThat(ids).extracting(Number::longValue).containsExactly(first, second);
+    }
+
+    private String read(MockHttpSession session, long id) throws Exception {
+        return mvc.perform(get("/api/notes/" + id).session(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
     private MockHttpSession registerAndLogin(String username) throws Exception {
