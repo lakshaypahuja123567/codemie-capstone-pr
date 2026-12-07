@@ -107,7 +107,7 @@ Source of truth: Jira issues **SNPR-1** through **SNPR-9**.
   *Source:* SNPR-1
 
 ## Open Questions
-- **OQ-001:** What are the exact timestamp field names in the current API response (`createdAt`/`updatedAt` or alternatives)?  
+- **OQ-001 (RESOLVED):** The current API response (`NoteResponse`) already emits `createdAt` and `updatedAt` on `GET /api/notes`, `GET /api/notes/{id}`, `POST` and `PUT`. Both are `java.time.Instant` values serialized as ISO-8601 UTC strings (e.g. `2026-03-01T10:00:00Z`) and are non-null in the database (`created_at`/`updated_at` are `nullable = false`). The frontend must still tolerate missing values (FR-005).  
   *Source:* SNPR-4
 - **OQ-002:** What should the tie-breaker be when timestamps are equal (e.g., then by title, then by id), to guarantee stable sorting? Not specified in Jira.  
   *Source:* SNPR-2

@@ -32,7 +32,7 @@ This architecture update documents how to implement the approved SNPR enhancemen
 - Server-side search endpoints, tag filtering, pagination/infinite scroll, offline mode, or any other product enhancements not listed in `docs/requirements.md`.
 
 ### Gaps / missing details (do not guess)
-- Exact API field names for timestamps are unknown from requirements alone (OQ-001).
+- Timestamp field names resolved (OQ-001): `createdAt` / `updatedAt`, ISO-8601 UTC strings.
 - Tie-breaker rules for stable sort are not specified (OQ-002).
 
 ## High-Level Design
@@ -81,14 +81,14 @@ This architecture update documents how to implement the approved SNPR enhancemen
 **Write path:** `PUT /api/notes/{id}` (and any other update flow)
 - Must update the note’s updated timestamp (FR-007).
 
-> Note: The requirements do not specify timestamp field names. The implementation must align with existing DTO/entity naming in code and document it in `docs/requirements.md` (OQ-001).
+> Note: The existing `NoteResponse` already exposes `createdAt` and `updatedAt` (ISO-8601 UTC strings, from `Instant`). See `docs/requirements.md` (OQ-001).
 
 #### Data model (conceptual)
 The requirements constrain only that the note has:
 - `title`
 - `content/body`
-- `created timestamp`
-- `updated timestamp`
+- `createdAt` (column `created_at`)
+- `updatedAt` (column `updated_at`)
 
 Mermaid conceptual ER (field names intentionally generic):
 
@@ -98,8 +98,8 @@ erDiagram
     string id
     string title
     string content
-    datetime created_ts
-    datetime updated_ts
+    datetime created_at
+    datetime updated_at
   }
 ```
 
@@ -152,7 +152,7 @@ sequenceDiagram
 
   B->>A: GET /api/notes
   A->>D: SELECT notes for user
-  D-->>A: notes (incl created_ts, updated_ts)
+  D-->>A: notes (incl created_at, updated_at)
   A-->>B: 200 OK [NoteResponse[]]
 
   U->>B: Type in search box
@@ -226,6 +226,6 @@ Only include items inferable from requirements:
 
 ## Open questions / risks / TODOs
 
-- **OQ-001 (FR-006):** Confirm timestamp field names exposed by `GET /api/notes` and align frontend parsing.
+- **OQ-001 (FR-006) — resolved:** `createdAt` / `updatedAt`.
 - **OQ-002 (FR-004):** Define tie-breaker(s) for stable sort when timestamps match; document once decided.
 - **TODO:** Ensure automated tests exist for each sort mode and search scenarios (NFR-003, NFR-004).
