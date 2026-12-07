@@ -76,7 +76,7 @@ function clearSearch() {
 function renderNotes() {
     const list = $('notes');
     list.replaceChildren();
-    const visibleNotes = NotesView.filterNotes(allNotes, searchQuery);
+    const visibleNotes = NotesView.visibleNotes(allNotes, searchQuery, sortMode);
     visibleNotes.forEach((note) => {
         const item = document.createElement('li');
         const title = document.createElement('strong');
