@@ -21,6 +21,9 @@ function showAuth() {
     $('auth').hidden = false;
     $('app').hidden = true;
     allNotes = [];
+    searchQuery = '';
+    $('searchInput').value = '';
+    $('emptyState').hidden = true;
     $('notes').replaceChildren();
     resetNoteForm();
 }
@@ -77,6 +80,11 @@ function renderNotes() {
     const list = $('notes');
     list.replaceChildren();
     const visibleNotes = NotesView.visibleNotes(allNotes, searchQuery, sortMode);
+    const noMatches = visibleNotes.length === 0 && allNotes.length > 0;
+    $('emptyState').hidden = !noMatches;
+    if (noMatches) {
+        $('emptyMessage').textContent = `No notes match "${searchQuery.trim()}".`;
+    }
     visibleNotes.forEach((note) => {
         const item = document.createElement('li');
         const title = document.createElement('strong');
@@ -148,6 +156,7 @@ $('searchInput').addEventListener('keydown', (event) => {
     }
 });
 $('clearSearch').addEventListener('click', clearSearch);
+$('emptyClear').addEventListener('click', clearSearch);
 $('sortMode').addEventListener('change', () => {
     sortMode = $('sortMode').value;
     renderNotes();
