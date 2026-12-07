@@ -53,6 +53,7 @@ async function logout() {
 
 let allNotes = [];
 let sortMode = 'updated';
+let searchQuery = '';
 
 async function loadNotes() {
     const result = await api('GET', '/api/notes');
@@ -63,6 +64,12 @@ async function loadNotes() {
         return;
     }
     allNotes = result.data;
+    renderNotes();
+}
+
+function clearSearch() {
+    searchQuery = '';
+    $('searchInput').value = '';
     renderNotes();
 }
 
@@ -130,6 +137,16 @@ $('authForm').addEventListener('submit', (event) => {
 $('logoutBtn').addEventListener('click', logout);
 $('noteForm').addEventListener('submit', saveNote);
 $('cancelEdit').addEventListener('click', resetNoteForm);
+$('searchInput').addEventListener('input', () => {
+    searchQuery = $('searchInput').value;
+    renderNotes();
+});
+$('searchInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        clearSearch();
+    }
+});
+$('clearSearch').addEventListener('click', clearSearch);
 $('sortMode').addEventListener('change', () => {
     sortMode = $('sortMode').value;
     renderNotes();
