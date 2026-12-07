@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "activeProfile": "sdlc_codemie",
+  "profiles": {
+    "sdlc_codemie": {
+      "provider": "ai-run-sso",
+      "apiKey": "sso-provided",
+      "baseUrl": "https://codemie.lab.epam.com/code-assistant-api",
+      "model": "claude-sonnet-5-5",
+      "haikuModel": "claude-haiku-5-5",
+      "sonnetModel": "claude-sonnet-5-5",
+      "opusModel": "claude-opus-5-5",
+      "name": "sdlc_codemie"
+    }
+  },
+  "workspace": {
+    "codeMieUrl": "https://codemie.lab.epam.com",
+    "codeMieProject": "ai_sdlc_codemie"
+  },
+  "codemieAssistants": [
+    {
+      "id": "67df43cc-41e4-417b-84d5-f2cbd98ee4b5",
+      "name": "Agent6 Implementation Plan Executor",
+      "slug": "agent6-implementation-plan-executor",
+      "description": "An engineering workflow agent that reads a repository’s implementation plan and branching strategy from documentation (e.g., docs/implementation-plan.md and related docs) and executes the work end-to-end in a local repository. It parses tasks and acceptance criteria from the plan, creates branches according to the documented branching strategy, implements tasks incrementally with the exact commit message conventions specified in the docs, and validates the result by running or following the verification steps outlined in the plan. It uses a local CodeMie Plugin integration to interact with the user’s local repo (create branches, edit files, run checks/tests) and will only ask direct, specific questions when the documentation or repository state is insufficient or ambiguous to proceed safely.",
+      "project": "ai_sdlc_codemie",
+      "registeredAt": "2026-12-07T05:04:36.957Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    }
+  ]
+}

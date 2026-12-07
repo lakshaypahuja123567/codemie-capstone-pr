@@ -34,6 +34,18 @@ final class NodeScripts {
         return new Result(process.exitValue(), output);
     }
 
+    /**
+     * Run an inline JS snippet via `node -e`.
+     * Useful for small targeted tests that don't need a dedicated file.
+     */
+    static Result runInline(String script) throws Exception {
+        assumeTrue(nodeAvailable(), "Node.js is required on PATH to run the frontend JavaScript tests");
+        Process process = new ProcessBuilder(List.of("node", "-e", script)).redirectErrorStream(true).start();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        assertThat(process.waitFor(60, TimeUnit.SECONDS)).as("node timed out").isTrue();
+        return new Result(process.exitValue(), output);
+    }
+
     private static boolean nodeAvailable() {
         try {
             Process process = new ProcessBuilder("node", "--version").redirectErrorStream(true).start();
