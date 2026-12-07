@@ -20,6 +20,7 @@ function reportError(action, result) {
 function showAuth() {
     $('auth').hidden = false;
     $('app').hidden = true;
+    allNotes = [];
     $('notes').replaceChildren();
     resetNoteForm();
 }
@@ -50,15 +51,25 @@ async function logout() {
     showAuth();
 }
 
+let allNotes = [];
+let sortMode = 'updated';
+
 async function loadNotes() {
     const result = await api('GET', '/api/notes');
-    const list = $('notes');
-    list.replaceChildren();
     if (!result.ok) {
+        allNotes = [];
+        renderNotes();
         reportError('load notes', result);
         return;
     }
-    result.data.forEach((note) => {
+    allNotes = result.data;
+    renderNotes();
+}
+
+function renderNotes() {
+    const list = $('notes');
+    list.replaceChildren();
+    allNotes.forEach((note) => {
         const item = document.createElement('li');
         const title = document.createElement('strong');
         title.textContent = note.title;
@@ -119,6 +130,10 @@ $('authForm').addEventListener('submit', (event) => {
 $('logoutBtn').addEventListener('click', logout);
 $('noteForm').addEventListener('submit', saveNote);
 $('cancelEdit').addEventListener('click', resetNoteForm);
+$('sortMode').addEventListener('change', () => {
+    sortMode = $('sortMode').value;
+    renderNotes();
+});
 
 document.addEventListener('simnote:unauthorized', () => {
     if (!$('app').hidden) {
